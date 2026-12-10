@@ -1,9 +1,9 @@
 """공통 치수, 형상 도우미, 공용 피처 (스냅 탭, 포트 개구, 팬 마운트, Pi 받침)
 
-좌표계 (세 모델 공통, Pi 기준)
+좌표계 (Pi 기준)
   X: Pi 긴 변. x=0 은 SD카드 쪽 PCB 모서리, x=85 는 USB/이더넷 쪽 모서리 (커넥터 면 x=88)
   Y: Pi 짧은 변. y=0 은 USB-C/HDMI/오디오 쪽 모서리, y=56 은 GPIO 쪽 모서리
-  Z: 위쪽. z=0 은 각 모델 베이스의 내부 바닥면, zp 는 PCB 윗면 높이
+  Z: 위쪽. z=0 은 베이스의 내부 바닥면, zp 는 PCB 윗면 높이
 단위 mm.
 """
 import math
@@ -78,7 +78,7 @@ SPLIT_BELOW_PCB = 2.6  # 측면 포트 개구 아래 끝 (PCB 윗면 기준)
 # ---------------------------------------------------------------- 스냅 탭
 TAB_W = 10.0  # 탭 폭
 TAB_T = 1.8  # 탭 두께
-TAB_L = 24.0  # 탭 휨 길이
+TAB_L = 24.0  # 탭 휨 길이 기본값 (서버랙형은 m1_rack.SNAP_L 로 지정)
 TAB_EXT = 8.0  # 분할선 아래로 내려오는 길이
 CATCH_TOP = 1.2  # 걸림 턱 윗면이 분할선보다 낮은 정도 (PCB 밑면 핀과의 여유)
 SLIT = 1.0  # 탭 양옆 슬릿 폭
@@ -354,16 +354,6 @@ def side_notches(zp, y_out, y_in, z_bot):
     ]
 
 
-def side_windows(zp, y_out, y_in):
-    """USB-C, HDMI 2개, 오디오 개구 (벽이 PCB 에서 떨어져 있을 때의 닫힌 창)"""
-    ya, yb = y_out - 2.5, y_in + 0.1
-    return [
-        box(USBC_X - 6.5, USBC_X + 6.5, ya, yb, zp - 2.4, zp + 5.6),
-        box(HDMI0_X - 6.0, HDMI1_X + 6.1, ya, yb, zp - 2.8, zp + 6.2),
-        cyl_y(AUDIO_X, zp + 3.2, ya, yb, 9.5),
-    ]
-
-
 BAY_Y0, BAY_Y1, BAY_YSTEP = 1.3, 54.05, 36.2  # 후면 포트 개구 범위와 USB, 이더넷 경계
 
 
@@ -430,18 +420,6 @@ def fan_features(z_in, z_top, style, xy=FAN_XY, recess=0.0, head_d=7.0):
                 y = j * dy
                 if math.hypot(x, y) + flat / 2 <= R + 0.6:
                     cuts.append(hex_z(cx + x, cy + y, za, zb, flat))
-    elif style == "slots":
-        w, pitch = 2.8, 4.8
-        for i in range(-2, 3):
-            y = i * pitch
-            half = math.sqrt(max(R * R - (abs(y) + w / 2) ** 2, 0))
-            for x0, x1 in ((-half, -1.0), (1.0, half)):
-                cuts.append(rbox(cx + x0, cx + x1, cy + y - w / 2, cy + y + w / 2, za, zb, 1.0))
-    elif style == "rings":
-        spokes = [Pos(cx, cy, za) * Rot(0, 0, a) * Box(40, 2.2, zb - za, align=(Align.CENTER, Align.CENTER, Align.MIN)) for a in (45, 135)]
-        for r0, r1 in ((3.2, 5.8), (7.6, 10.2), (12.0, 13.8)):
-            ring = cyl(cx, cy, za, zb, 2 * r1) - cyl(cx, cy, za - 1, zb + 1, 2 * r0)
-            cuts.append(ring - spokes)
     return cuts
 
 

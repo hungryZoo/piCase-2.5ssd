@@ -1,6 +1,6 @@
 # %% [markdown]
 # 스냅 끼움 강성 비교 (선형 탄성 유한요소 해석, 2차 사면체 요소)
-# - 대상: 모델 1 의 뚜껑 (처음 설계와 조임을 높인 설계, 표준과 투명 PETG 전용, 슬릿 길이를 바꾼 표준 뚜껑), 끼움 시험 조각,
+# - 대상: 뚜껑 (처음 설계와 조임을 높인 설계, 표준과 투명 PETG 전용, 슬릿 길이를 바꾼 표준 뚜껑), 끼움 시험 조각,
 #   사용자가 끼움 느낌이 알맞다고 한 예시 케이스 (Pi4 SSD Case, 뚜껑 탭의 세모 돌기가 베이스 벽 안쪽 홈에 걸리는 방식)
 # - 방법: 걸쇠 자리마다 옆 방향 힘 1 N 을 따로 주어 밀림 행렬(mm/N)을 구하고, 뚜껑 쪽과 베이스 쪽을 더한 뒤
 #   모든 걸쇠가 걸림 깊이만큼 벌어지는 조건의 자리별 힘을 구함 (뚜껑을 똑바로 들어 올릴 때 걸쇠가 턱을 넘는 순간).
@@ -30,7 +30,7 @@ REF_DIR = Path.home() / "Downloads" / "pi4-ssd-case-model_files"
 E_MPA = dict(PLA=3000.0, PETG=2000.0)
 E0, NU, MU = E_MPA["PLA"], 0.36, 0.3
 H_MAX, H_TAB = 2.5, 0.8
-ENGAGE = HOOK - POCKET_CLR  # 모델 1: 걸쇠가 걸림 턱을 넘을 때 옆으로 밀리는 양
+ENGAGE = HOOK - POCKET_CLR  # 걸쇠가 걸림 턱을 넘을 때 옆으로 밀리는 양
 
 
 def cam(deg):
@@ -39,7 +39,7 @@ def cam(deg):
     return (MU + t) / (1.0 - MU * t)
 
 
-# %% 모델 1 의 뚜껑 변형 (처음 설계: 유격 0.4, 탭 두께 1.8, 슬릿 16 mm, 가로 보 없음)
+# %% 뚜껑 변형 (처음 설계: 유격 0.4, 탭 두께 1.8, 슬릿 16 mm, 가로 보 없음)
 OLD = dict(seat_pre=-0.4, arm_t=TAB_T, tab_l=24.0, slit_end=SLIT, beams=())
 variants = dict(lid_old=m1.make_lid(**OLD), clear_old=m1.make_lid(clear=True, **OLD))
 # 슬릿 길이 민감도: 탭 길이(SNAP_L) 를 기본 11 에서 14, 18 로 늘린 표준 뚜껑 (늘릴수록 느슨). 슬릿 길이는 탭 길이 - 8 mm.
@@ -48,7 +48,7 @@ variants.update({f"lid_l{int(v)}": m1.make_lid(tab_l=v) for v in TAB_L_ALT})
 for name, part in variants.items():
     export_brep(part, str(WORK / f"{name}.brep"))
 
-# %% 모델 1 의 하중 자리 (걸쇠와 걸림 턱. 벽 외면에서 안쪽으로 잰 깊이로 상자를 잡음)
+# %% 하중 자리 (걸쇠와 걸림 턱. 벽 외면에서 안쪽으로 잰 깊이로 상자를 잡음)
 def m1_boxes(d0, d1, z0, z1, half):
     rows = []
     for tx, yo, normal in m1.SPOTS:
@@ -151,7 +151,7 @@ def evaluate(lid, base, engage, material, lead_deg, idx=None, base_material=None
     return row
 
 
-# 모델 1 의 베이스는 PLA 로 출력한 것을 그대로 쓰는 조건 (뚜껑 재료만 바뀜)
+# 베이스는 PLA 로 출력한 것을 그대로 쓰는 조건 (뚜껑 재료만 바뀜)
 table = dict(
     lid_old_PLA=evaluate("lid_old", "base", ENGAGE, "PLA", LEAD_DEG),
     lid_new_PLA=evaluate("lid_new", "base", ENGAGE, "PLA", LEAD_DEG),

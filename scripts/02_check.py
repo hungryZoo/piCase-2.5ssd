@@ -11,13 +11,13 @@ from pathlib import Path
 
 from build123d import Pos, Rot, import_brep
 
-from picase import m1_rack, m2_nas, m3_mono
+from picase import m1_rack
 from picase.common import TAB_W, box
 
 OUT = Path(__file__).resolve().parents[1] / "out"
-MODELS = ("m1_rack", "m2_nas", "m3_mono")
+MODELS = ("m1_rack",)
 TOL = 0.05  # mm3 미만 겹침은 수치 오차로 간주
-TABS = {mod.NAME: mod.TAB_X for mod in (m1_rack, m2_nas, m3_mono)}
+TABS = {m1_rack.NAME: m1_rack.TAB_X}
 PRE_MAX = 1.5  # 스냅 예압 겹침으로 보는 조각 부피 상한 (mm3). 설계값은 조각당 0.8
 
 
@@ -127,7 +127,7 @@ for m in MODELS:
             print(f"    스냅 예압 겹침 [{k}]: {len(pre)}곳 {pre} mm3")
 
 # %% (2) 조립 경로
-# 뚜껑: 위로 들어 올림. 데크와 Pi, SSD: 각각 위로 들어 올림 (아래 부품은 제자리).
+# 뚜껑: 위로 들어 올림. Pi, SSD: 각각 위로 들어 올림 (아래 부품은 제자리).
 LIFT = (0.5, 1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 30, 40, 50)
 paths = {}
 
@@ -157,11 +157,7 @@ for m in MODELS:
     for ln, lid in lids_of(m).items():
         res[ln] = sweep({ln: lid}, under)
     res["pi"] = sweep(pi_group, lower)
-    if "deck" in parts:
-        res["deck"] = sweep({"deck": parts["deck"]}, {"base": parts["base"], **ssd_group})
-        res["ssd"] = sweep(ssd_group, {"base": parts["base"]})
-    else:
-        res["ssd"] = sweep(ssd_group, {"base": parts["base"]})
+    res["ssd"] = sweep(ssd_group, {"base": parts["base"]})
     ears = {k: v for k, v in parts.items() if k.startswith("ear")}
     if ears:  # 귀를 위로 빼는 경로 (뚜껑을 연 상태)
         res["ear"] = sweep(ears, {"base": parts["base"]})
@@ -245,7 +241,7 @@ for m in MODELS:
     capture[m] = rows
 
 # %% (6) 팬 나사 머리 매립 확인
-# 나사 머리 자리가 있는 모델에서 나사 더미(큰 머리 가정)의 가장 높은 점이 뚜껑 윗면보다 낮은지,
+# 나사 더미(큰 머리 가정)의 가장 높은 점이 뚜껑 윗면보다 낮은지,
 # 나사 끝과 너트가 PCB 위 부품 더미에서 얼마나 떨어져 있는지 확인.
 flush = {}
 for m in MODELS:
@@ -261,7 +257,7 @@ for m in MODELS:
     print(f"[{m}] 나사 머리 윗면 {sb.max.Z:.2f}, 뚜껑 윗면 {info['Z_TOP']:.2f}, 매립 {sb.max.Z <= info['Z_TOP']}, "
           f"나사 끝 PCB 위 {sb.min.Z - info['ZP']:.2f} mm, 가까운 부품 {near}")
 
-# %% (7) 뚜껑 앞 가장자리 받침과 위아래 유격 (모델 1)
+# %% (7) 뚜껑 앞 가장자리 받침과 위아래 유격
 # 받침: 뚜껑 앞쪽 끝(전면 보강 턱)만 잘라 아래로 내렸을 때 베젤 안쪽 받침 턱과 겹치기 시작하는 이동량과 받침 면적.
 # 유격: 뚜껑 전체를 위로 올렸을 때 스냅 예압 조각 말고 새로 겹치는 조각이 생기는지 (0.05 mm 에서 바로 걸쇠가 걸리면 유격 없음).
 front = {}
@@ -282,7 +278,7 @@ for ln, lid in lids_of(m).items():
     front[ln] = row
     print(f"[{m}] {ln}: 앞 가장자리 {row}")
 
-# %% (8) SSD 묶음을 기울여 넣는 경로 (모델 1)
+# %% (8) SSD 묶음을 기울여 넣는 경로
 # 베젤 안쪽 받침 턱이 어댑터 자리 위로 나와 있어 SSD 묶음(SSD 와 어댑터)은 수직으로 내릴 수 없음 ((2) 의 ssd 경로 겹침).
 # 어댑터 쪽을 먼저 낮춰 받침 턱 아래로 넣고 뒤쪽을 내리는 자세 순서에서 베이스와의 겹침을 확인.
 # 자세: (기울기 도, 뒤로 물린 거리 mm, 들어 올림 mm). 회전축은 어댑터 앞쪽 아래 모서리.

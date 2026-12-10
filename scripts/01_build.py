@@ -1,5 +1,5 @@
 # %% [markdown]
-# 세 모델 생성과 내보내기
+# 모델 생성과 내보내기
 # - out/brep: 조립 위치 그대로의 정확한 형상 (간섭 확인과 렌더링 입력). 대체 부품은 alt_, 시험 조각은 extra_ 접두사
 # - out/stl: 출력 방향으로 눕힌 STL (뚜껑은 윗면이 베드에 닿도록 뒤집음)
 # - out/step: 조립 위치의 STEP (대체 부품은 <모델>_alt.step)
@@ -11,7 +11,7 @@ from pathlib import Path
 
 from build123d import Compound, Pos, Rot, export_brep, export_step, export_stl
 
-from picase import m1_rack, m2_nas, m3_mono, snap_test
+from picase import m1_rack
 
 OUT = Path(__file__).resolve().parents[1] / "out"
 for d in ("brep", "stl", "step"):
@@ -20,7 +20,7 @@ for d in ("brep", "stl", "step"):
 # %% 모델 생성
 t0 = time.time()
 models = {}
-for mod in (m1_rack, m2_nas, m3_mono, snap_test):
+for mod in (m1_rack,):
     t = time.time()
     models[mod.NAME] = mod.build()
     print(f"{mod.NAME}: {time.time() - t:.1f} s")
@@ -72,7 +72,7 @@ for name, m in models.items():
         bb = bed.bounding_box()
         summary[f"{name}_{pname}"]["bed_mm"] = [round(bb.max.X - bb.min.X, 1), round(bb.max.Y - bb.min.Y, 1), round(bb.max.Z, 1)]
 
-# %% STEP 저장 (조립 위치, 모델별 한 파일)
+# %% STEP 저장 (조립 위치)
 for name, m in models.items():
     for suffix, group in (("", m["parts"]), ("_alt", m.get("alts", {}))):
         if not group:
