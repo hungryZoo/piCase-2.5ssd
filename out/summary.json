@@ -17,7 +17,7 @@
  "m1_rack_lid": {
   "solids": 1,
   "valid": true,
-  "volume_cm3": 64.8,
+  "volume_cm3": 64.6,
   "size_mm": [
    122.65,
    138.8,
@@ -77,7 +77,7 @@
  "m1_rack_lid_clear": {
   "solids": 1,
   "valid": true,
-  "volume_cm3": 52.9,
+  "volume_cm3": 52.7,
   "size_mm": [
    122.65,
    138.8,

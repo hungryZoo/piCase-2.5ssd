@@ -1,6 +1,7 @@
 # %% [markdown]
 # 모델 생성과 내보내기
-# - out/brep: 조립 위치 그대로의 정확한 형상 (간섭 확인과 렌더링 입력). 대체 부품은 alt_, 시험 조각은 extra_ 접두사
+# - out/brep: 조립 위치 그대로의 정확한 형상 (간섭 확인과 렌더링 입력). 대체 부품은 alt_, 시험 조각은 extra_ 접두사,
+#   내부 부품 더미는 dummy_ (Pi 4 장착 구성), 다른 보드를 장착할 때 바뀌는 더미는 bd_<보드>_ 접두사
 # - out/stl: 출력 방향으로 눕힌 STL (뚜껑은 윗면이 베드에 닿도록 뒤집음)
 # - out/step: 조립 위치의 STEP (대체 부품은 <모델>_alt.step)
 
@@ -52,8 +53,13 @@ for name, m in models.items():
         export_brep(part, str(d / f"alt_{pname}.brep"))
     for pname, part in m.get("extras", {}).items():
         export_brep(part, str(d / f"extra_{pname}.brep"))
+    for old in list(d.glob("dummy_*.brep")) + list(d.glob("bd_*.brep")):
+        old.unlink()  # 이름이 바뀌거나 없어진 더미가 남지 않게 지움
     for dname, part in m["dummies"].items():
         export_brep(part, str(d / f"dummy_{dname}.brep"))
+    for bname, group in m.get("boards", {}).items():
+        for dname, part in group.items():
+            export_brep(part, str(d / f"bd_{bname}_{dname}.brep"))
     (d / "info.json").write_text(json.dumps(m["info"], indent=1))
 
 # %% STL 저장 (출력 방향)

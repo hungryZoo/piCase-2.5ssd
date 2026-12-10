@@ -4,6 +4,7 @@
       ear_l, ear_r (탈착식 랙 귀), slot_cover (귀를 뺐을 때 끼움 홈을 메우는 덮개, 2개 출력),
       lid_clear (투명 PETG 전용 얇은 뚜껑. lid 대신 사용)
 배치: Pi 는 뒤쪽 오른편 (USB, 이더넷이 후면), SSD 는 왼편 (SATA 어댑터가 전면 쪽)
+보드: Raspberry Pi 4 와 Pi 5 공용 (후면 개구, HDMI 개구, U자 젠더 자리가 두 보드의 커넥터 위치를 모두 덮음)
 귀: 베젤 양 끝 뒤 기둥의 세로 도브테일 홈에 위에서 끼움. 뚜껑 윗판이 홈 위를 막아 빠지지 않음.
     귀를 빼면 옆면에 튀어나온 부분이 없어 옆으로 세워서 사용 가능.
 """
@@ -309,9 +310,12 @@ def build():
     strip = box(FIT_X[0], FIT_X[1], YO_R - 1.0, YO_L + 1.0, ZS - TAB_EXT - 1.0, Z_TOP + 1.0)
     fit_test, fit_test_clear = lid & strip, lid_clear & strip
 
+    # 내부 부품 더미. dummies 는 Pi 4 장착 구성, boards 는 다른 보드를 장착할 때 바뀌는 더미 (보드와 U자 젠더)
     dummies = {}
     dummies.update(dummy_pi(ZP))
     dummies.update(dummy_uturn(ZP))
+    board_keys = list(dummies)
+    boards = dict(pi5={**dummy_pi(ZP, "pi5"), **dummy_uturn(ZP, "pi5")})
     dummies.update(dummy_ssd(SSD_X0, SSD_Y0, SSD_LIFT, -1))
     dummies.update(dummy_fan(Z_IN, xy=FAN_XY1, drop=FAN_PAD, recess=FAN_RECESS))
     # ------------------------------------------------------------ 귀와 홈 덮개
@@ -319,7 +323,7 @@ def build():
     cover = _cover(YO_R, -1)
     # 덮개는 좌우 대칭이라 한 종류. 왼쪽 자리는 홈 중심을 지나는 수직축으로 180도 돌린 위치.
     places = dict(slot_cover=[[0.0, 0.0, 0.0], [2 * SLOT_XC, YO_R + YO_L, 180.0]])
-    info = dict(ZP=ZP, ZS=ZS, Z_BOT=Z_BOT, Z_TOP=Z_TOP, Z_IN=Z_IN, lift=dict(lid=1.0), alt_places=places, fan_recess=FAN_RECESS,
+    info = dict(ZP=ZP, ZS=ZS, Z_BOT=Z_BOT, Z_TOP=Z_TOP, Z_IN=Z_IN, lift=dict(lid=1.0), alt_places=places, fan_recess=FAN_RECESS, board_keys=board_keys,
                 clear=dict(top=C_TOP, wall=C_WALL, rib_t=C_RIB_T, rib_h=C_RIB_H, front_t=C_FRONT_T, rib_x=list(C_RIB_X), rib_y=list(C_RIB_Y)))
     return dict(
         name=NAME,
@@ -328,5 +332,6 @@ def build():
         extras=dict(fit_test=fit_test, fit_test_clear=fit_test_clear),
         orient=dict(slot_cover=(90, 0, 0), fit_test=(180, 0, 0), fit_test_clear=(180, 0, 0)),  # 바깥 면이 베드에 닿는 자세
         dummies=dummies,
+        boards=boards,
         info=info,
     )

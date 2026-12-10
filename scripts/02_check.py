@@ -4,6 +4,7 @@
 # (2) 부품을 위로 들어 올리는 경로에서의 겹침 부피 (끼우고 빼는 동작의 통과 여부)
 # 스냅 걸쇠는 끼운 상태에서 걸림 턱에 SEAT_PRE 만큼 겹치도록 설계 (위아래 유격 제거용 예압).
 # 이 겹침은 탭 자리의 작은 조각으로 따로 세고, 나머지 겹침만 간섭으로 집계. 뚜껑 경로의 겹침도 위치가 탭 자리인지 함께 확인.
+# 보드: 기본 구성은 Raspberry Pi 4. Pi 5 를 장착한 구성은 보드와 U자 젠더 더미만 바꿔 "m1_rack@pi5" 로 같은 항목을 확인.
 
 # %% 준비
 import json
@@ -24,7 +25,7 @@ PRE_MAX = 1.5  # 스냅 예압 겹침으로 보는 조각 부피 상한 (mm3). �
 def load(name):
     d = OUT / "brep" / name
     files = sorted(d.glob("*.brep"))
-    parts = {p.stem: import_brep(str(p)) for p in files if not p.stem.startswith(("dummy_", "alt_", "extra_"))}
+    parts = {p.stem: import_brep(str(p)) for p in files if not p.stem.startswith(("dummy_", "alt_", "extra_", "bd_"))}
     dummies = {p.stem[6:]: import_brep(str(p)) for p in files if p.stem.startswith("dummy_")}
     alts = {p.stem[4:]: import_brep(str(p)) for p in files if p.stem.startswith("alt_")}
     info = json.loads((d / "info.json").read_text())
@@ -61,7 +62,7 @@ def overlap_snap(m, lid, base):
             continue
         bb = s.bounding_box()
         xc = (bb.min.X + bb.max.X) / 2
-        if s.volume <= PRE_MAX and bb.max.X - bb.min.X <= TAB_W + 0.1 and any(abs(xc - tx) < 1.0 for tx in TABS[m]):
+        if s.volume <= PRE_MAX and bb.max.X - bb.min.X <= TAB_W + 0.1 and any(abs(xc - tx) < 1.0 for tx in TABS[m.split("@")[0]]):
             pre.append(round(s.volume, 2))
             continue
         rest += s.volume
@@ -73,6 +74,18 @@ def overlap_snap(m, lid, base):
 
 data = {m: load(m) for m in MODELS}
 
+# 다른 보드를 장착한 구성 ("<모델>@<보드>"): 케이스 부품은 같고 보드와 U자 젠더 더미만 바뀜
+CONFIGS = list(MODELS)
+for m in MODELS:
+    parts, dummies, alts, info = data[m]
+    d = OUT / "brep" / m
+    for bname in sorted({p.stem.split("_")[1] for p in d.glob("bd_*.brep")}):
+        swap = {p.stem[len(f"bd_{bname}_") :]: import_brep(str(p)) for p in sorted(d.glob(f"bd_{bname}_*.brep"))}
+        rest = {k: v for k, v in dummies.items() if k not in info["board_keys"]}
+        data[f"{m}@{bname}"] = (parts, {**swap, **rest}, alts, info)
+        CONFIGS.append(f"{m}@{bname}")
+print("구성:", CONFIGS)
+
 
 def lids_of(m):
     """표준 뚜껑과 대체 뚜껑 (같은 자리에 끼우는 다른 버전)"""
@@ -83,7 +96,7 @@ def lids_of(m):
 # %% (1) 조립 상태 간섭
 # usb3 더미는 U자 젠더의 수 단자가 꽂히는 자리이므로 젠더와의 겹침은 제외. 팬 나사는 팬을 관통하므로 팬과의 겹침도 제외.
 static, preload = {}, {}
-for m in MODELS:
+for m in CONFIGS:
     parts, dummies, alts, info = data[m]
     rows = []
     names = list(parts)
@@ -147,7 +160,7 @@ def sweep(moving, fixed, lifts=LIFT):
     return out
 
 
-for m in MODELS:
+for m in CONFIGS:
     parts, dummies, alts, info = data[m]
     pi_group = {k: v for k, v in dummies.items() if k not in ("ssd", "adapter", "fan", "screws")}
     ssd_group = {k: dummies[k] for k in ("ssd", "adapter")}
@@ -157,9 +170,10 @@ for m in MODELS:
     for ln, lid in lids_of(m).items():
         res[ln] = sweep({ln: lid}, under)
     res["pi"] = sweep(pi_group, lower)
-    res["ssd"] = sweep(ssd_group, {"base": parts["base"]})
+    if "@" not in m:  # SSD 경로는 보드와 무관하므로 기본 구성에서만 계산
+        res["ssd"] = sweep(ssd_group, {"base": parts["base"]})
     ears = {k: v for k, v in parts.items() if k.startswith("ear")}
-    if ears:  # 귀를 위로 빼는 경로 (뚜껑을 연 상태)
+    if ears and "@" not in m:  # 귀를 위로 빼는 경로 (뚜껑을 연 상태)
         res["ear"] = sweep(ears, {"base": parts["base"]})
     paths[m] = res
     for k, rows in res.items():
@@ -244,7 +258,7 @@ for m in MODELS:
 # 나사 더미(큰 머리 가정)의 가장 높은 점이 뚜껑 윗면보다 낮은지,
 # 나사 끝과 너트가 PCB 위 부품 더미에서 얼마나 떨어져 있는지 확인.
 flush = {}
-for m in MODELS:
+for m in CONFIGS:
     parts, dummies, alts, info = data[m]
     if not info.get("fan_recess"):
         continue
@@ -291,10 +305,32 @@ for ang, dx, dz in SSD_POSES:
     ssd_tilt.append((ang, dx, dz, round(v, 2)))
 print(f"[{m}] SSD 묶음 기울임 경로: 자세 {len(ssd_tilt)}개, 겹침이 있는 자세 {sum(1 for r in ssd_tilt if r[3] > 0)}개")
 
+# %% (9) 포트 앞 개구
+# 커넥터 앞면을 케이스 밖으로 밀어 낸 기둥(커넥터 단면 그대로)이 베이스, 뚜껑과 겹치지 않는지 확인 (플러그가 지나는 자리).
+# 후면 커넥터는 +x 방향, 옆면 커넥터는 -y 방향. 보드별로 커넥터 위치가 다르므로 구성마다 계산.
+REAR, SIDE = ("usb2", "usb3", "eth"), ("usbc", "hdmi0", "hdmi1", "audio")
+port_open = {}
+for m in CONFIGS:
+    parts, dummies, alts, info = data[m]
+    shells = {"base": parts["base"], **lids_of(m)}
+    rows = {}
+    for k in REAR + SIDE:
+        if k not in dummies:
+            continue
+        b = dummies[k].bounding_box()
+        if k in REAR:
+            col = box(b.max.X, m1_rack.XO_R + 5.0, b.min.Y, b.max.Y, info["ZP"] + 0.1, b.max.Z)
+        else:
+            col = box(b.min.X, b.max.X, m1_rack.YO_R - 5.0, max(b.min.Y, m1_rack.Y_R - 0.4), info["ZP"] + 0.1, b.max.Z)
+        rows[k] = {sn: round(overlap(col, sh)[0], 2) for sn, sh in shells.items()}
+    port_open[m] = rows
+    blocked = {k: v for k, v in rows.items() if any(v.values())}
+    print(f"[{m}] 포트 앞 개구: 커넥터 {len(rows)}개, 막힌 커넥터 {len(blocked)}개 {blocked if blocked else ''}")
+
 # %% 저장
 (OUT / "check.json").write_text(
     json.dumps(
-        dict(static=static, preload=preload, paths=paths, lid_hits=lid_hits, alts=alt_rows, capture=capture, flush=flush, front=front, ssd_tilt=ssd_tilt),
+        dict(static=static, preload=preload, paths=paths, lid_hits=lid_hits, alts=alt_rows, capture=capture, flush=flush, front=front, ssd_tilt=ssd_tilt, port_open=port_open),
         indent=1,
         ensure_ascii=False,
     )

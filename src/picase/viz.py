@@ -8,6 +8,9 @@ DUMMY_COLORS = dict(
     pcb="#2e8b57", usb2="#b8bcc4", usb3="#b8bcc4", eth="#b8bcc4", usbc="#b8bcc4", hdmi0="#b8bcc4", hdmi1="#b8bcc4",
     audio="#303030", gpio="#202020", sink_soc="#d6dade", sink_ram="#d6dade", sink_usb="#d6dade", sd="#c0392b",
     pins_below="#8a8f98", csi="#e8e4d8", dsi="#e8e4d8", screws="#8f96a0", uturn="#151515", plug="#3a3a3a", ssd="#1c1c1e", adapter="#2a2a2c", fan="#101010",
+    # Raspberry Pi 5 에만 있는 부품
+    mipi0="#e8e4d8", mipi1="#e8e4d8", pcie="#e8e4d8", poe="#202020", button="#f2f2f2", uart="#e8e4d8", bat="#e8e4d8", fan_conn="#e8e4d8",
+    sink_rp1="#d6dade", sink_pmic="#d6dade",
 )
 
 

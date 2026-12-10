@@ -4,6 +4,7 @@
 # - open: 뚜껑을 뺀 상태 (내부 부품 더미 포함)
 # - explode: 분해 배치
 # - snap: 스냅 탭 단면
+# - pi5_open, pi5_rear, ports: Raspberry Pi 5 를 장착한 구성과 후면 포트 비교
 
 # %% 준비
 from pathlib import Path
@@ -13,7 +14,7 @@ import json
 import numpy as np
 import pyvista as pv
 from build123d import Pos, import_brep
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from picase import m1_rack as rack
 from picase.common import box
@@ -32,7 +33,7 @@ TAB_X = dict(m1_rack=74.0)  # 단면을 낼 탭 위치
 parts, dummies = {}, {}
 for m in MODELS:
     d = OUT / "brep" / m
-    parts[m] = {p.stem: import_brep(str(p)) for p in sorted(d.glob("*.brep")) if not p.stem.startswith(("dummy_", "alt_", "extra_"))}
+    parts[m] = {p.stem: import_brep(str(p)) for p in sorted(d.glob("*.brep")) if not p.stem.startswith(("dummy_", "alt_", "extra_", "bd_"))}
     dummies[m] = {p.stem[6:]: import_brep(str(p)) for p in sorted(d.glob("dummy_*.brep"))}
 mesh = {m: {k: to_mesh(v) for k, v in parts[m].items()} for m in MODELS}
 dmesh = {m: {k: to_mesh(v, tol=0.2) for k, v in dummies[m].items()} for m in MODELS}
@@ -144,6 +145,31 @@ shot(ledge_sec, str(IMG / "m1_rack_ledge_section.png"), (0.0, -1.0, 0.0), zoom=1
 # %% 끼움 시험 조각 (베이스에 끼운 모습)
 fit = to_mesh(import_brep(str(OUT / "brep" / m1 / "extra_fit_test.brep")))
 shot([(mesh[m1]["base"], COLORS[m1]["base"], 1.0), (fit, "#e5a23c", 1.0)], str(IMG / "m1_rack_fit_test.png"), (-0.55, -1.0, 1.0))
+
+# %% Raspberry Pi 5 장착 구성 (뚜껑을 뺀 모습, 뒤에서 본 모습, 두 보드의 후면 포트 비교)
+pi5 = {p.stem[len("bd_pi5_") :]: to_mesh(import_brep(str(p)), tol=0.2) for p in sorted((OUT / "brep" / m1).glob("bd_pi5_*.brep"))}
+d5 = {**pi5, **{k: v for k, v in dmesh[m1].items() if k not in m1_info["board_keys"]}}
+items = [(mesh[m1][k], COLORS[m1][k], 1.0) for k in mesh[m1] if k != "lid"]
+items += [(v, DUMMY_COLORS[k], 1.0) for k, v in d5.items() if k != "pins_below"]
+shot(items, str(IMG / "m1_rack_pi5_open.png"), (-0.55, -1.0, 1.15))
+closed = [(mesh[m1][k], COLORS[m1][k], 1.0) for k in mesh[m1]]
+PORTS = ("uturn", "usb2", "usb3", "eth", "usbc", "hdmi0", "hdmi1")
+shot(closed + [(d5[k], DUMMY_COLORS[k], 1.0) for k in PORTS], str(IMG / "m1_rack_pi5_rear.png"), (1.0, -0.75, 0.55))
+port_win = (60.0, 110.0, -6.0, 64.0, m1_info["Z_BOT"] - 1.0, m1_info["Z_TOP"] + 1.0)
+port_ims = []
+for label, dset in (("Raspberry Pi 4", dmesh[m1]), ("Raspberry Pi 5", d5)):
+    view = [(mesh[m1][k].clip_box(port_win, invert=False), COLORS[m1][k], 1.0) for k in ("base", "lid")]
+    view += [(dset[k], "#3f6fb5" if k == "usb3" else DUMMY_COLORS[k], 1.0) for k in PORTS + (("audio",) if "audio" in dset else ())]
+    tmp = IMG / "_port_tmp.png"
+    shot(view, str(tmp), (1.0, -0.18, 0.2), zoom=1.45, size=(1100, 800))
+    im = Image.open(tmp).convert("RGB")
+    ImageDraw.Draw(im).text((30, 24), label, fill="#222222", font=ImageFont.load_default(size=40))
+    port_ims.append(im)
+    tmp.unlink()
+ports_sheet = Image.new("RGB", (2200, 800), "white")
+for i, im in enumerate(port_ims):
+    ports_sheet.paste(im, (i * 1100, 0))
+ports_sheet.save(IMG / "m1_rack_ports.png")
 
 # %% 모아 보기 (앞, 뒤, 뚜껑을 뺀 상태, 분해 배치)
 for m in MODELS:

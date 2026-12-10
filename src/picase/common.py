@@ -36,8 +36,15 @@ CLR = 0.25  # 맞물림 면 사이 틈
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.4
 PI_HOLES = ((3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5))
 PI_FACE_X = 88.0  # USB, 이더넷 커넥터 앞면
-USB2_Y, USB3_Y, ETH_Y = 9.0, 27.0, 45.75
-USBC_X, HDMI0_X, HDMI1_X, AUDIO_X = 11.2, 26.0, 39.5, 54.0
+# 보드별 커넥터 위치 (공식 기구 도면). usb2, usb3, eth: 중심 y, hdmi0, hdmi1: 중심 x, usb_top, eth_top: PCB 윗면 기준 높이
+# Pi 5 의 높이는 도면에 치수가 없어 도면의 옆면 형상에서 읽은 값
+BOARDS = dict(
+    pi4=dict(usb2=9.0, usb3=27.0, eth=45.75, hdmi0=26.0, hdmi1=39.5, usb_top=16.0, eth_top=13.5),
+    pi5=dict(usb2=47.0, usb3=29.1, eth=10.2, hdmi0=25.8, hdmi1=39.2, usb_top=16.45, eth_top=13.9),
+)
+USB2_Y, USB3_Y, ETH_Y = (BOARDS["pi4"][k] for k in ("usb2", "usb3", "eth"))
+USBC_X, AUDIO_X = 11.2, 54.0  # USB-C 는 두 보드가 같은 자리, 오디오 잭은 Pi 4 에만 있음
+HDMI0_X, HDMI1_X = BOARDS["pi4"]["hdmi0"], BOARDS["pi4"]["hdmi1"]
 USB_LOW_PORT_Z = 4.0  # 아래쪽 USB 포트 중심 높이 (PCB 윗면 기준, 추정값)
 
 # ---------------------------------------------------------------- U자형 USB 젠더 (사진 기준 추정)
@@ -344,29 +351,32 @@ def pi_tubes(zp, z_in):
 
 # ================================================================ 포트 개구
 def side_notches(zp, y_out, y_in, z_bot):
-    """USB-C, HDMI 2개, 오디오 개구 (뚜껑 스커트 아래쪽이 열린 노치)"""
+    """USB-C, HDMI 2개, 오디오 개구 (뚜껑 스커트 아래쪽이 열린 노치). HDMI 개구는 두 보드의 위치를 모두 덮는 폭"""
     ya, yb = y_out - 2.0, y_in + 0.1
+    hx0 = min(b["hdmi0"] for b in BOARDS.values())
+    hx1 = max(b["hdmi1"] for b in BOARDS.values())
     return [
         box(USBC_X - 6.25, USBC_X + 6.25, ya, yb, z_bot, zp + 5.6),
-        box(HDMI0_X - 6.1, HDMI1_X + 6.1, ya, yb, z_bot, zp + 6.0),
+        box(hx0 - 6.1, hx1 + 6.1, ya, yb, z_bot, zp + 6.0),
         box(AUDIO_X - 4.5, AUDIO_X + 4.5, ya, yb, z_bot, zp + 3.2),
         cyl_y(AUDIO_X, zp + 3.2, ya, yb, 9.0),
     ]
 
 
-BAY_Y0, BAY_Y1, BAY_YSTEP = 1.3, 54.05, 36.2  # 후면 포트 개구 범위와 USB, 이더넷 경계
+# 후면 포트 개구 범위. Pi 4 (USB 2.0, USB 3.0, 이더넷 순) 와 Pi 5 (이더넷, USB 3.0, USB 2.0 순) 의 커넥터를 모두 덮는 폭과 높이
+BAY_Y0, BAY_Y1 = 1.3, 54.75
+BAY_TOP = max(b["usb_top"] for b in BOARDS.values()) + 0.45  # PCB 윗면 기준 개구 위 끝 (16.9)
 
 
 def rear_bay(zp, x_in, x_out, z_bot):
-    """USB 2.0, USB 3.0, 이더넷을 묶은 후면 개구 (이더넷 쪽은 낮게)"""
+    """USB 2.0, USB 3.0, 이더넷을 묶은 후면 개구. 이더넷이 보드에 따라 양 끝 어느 쪽에도 오므로 전체를 USB 높이로 엶"""
     xa, xb = x_in - 1.0, x_out + 2.0  # 안쪽 모서리 라운드에 얇은 조각이 남지 않도록 1 mm 더 깎음
-    return [
-        box(xa, xb, BAY_Y0, BAY_YSTEP, z_bot, zp + 16.4),
-        box(xa, xb, BAY_YSTEP - 0.01, BAY_Y1, z_bot, zp + 13.9),
-    ]
+    return [box(xa, xb, BAY_Y0, BAY_Y1, z_bot, zp + BAY_TOP)]
 
 
-HOL_Y0, HOL_Y1 = USB3_Y - 9.0, USB3_Y + 9.0  # U자 젠더 자리 폭
+# U자 젠더 자리 폭. 젠더를 꽂는 USB 3.0 포트의 y 가 Pi 4 는 27.0, Pi 5 는 29.1 이라 두 자리를 모두 덮음
+HOL_Y0 = min(b["usb3"] for b in BOARDS.values()) - 9.0
+HOL_Y1 = max(b["usb3"] for b in BOARDS.values()) + 9.0
 HOL_DEPTH = UT_GAP + UT_BASE_D + 1.5  # 커넥터 면에서 젠더 자리 끝까지
 
 
@@ -424,9 +434,12 @@ def fan_features(z_in, z_top, style, xy=FAN_XY, recess=0.0, head_d=7.0):
 
 
 # ================================================================ 부품 더미 (간섭 확인, 렌더링용)
-def dummy_pi(zp):
+def dummy_pi(zp, board="pi4"):
+    """보드와 그 위 부품. board: "pi4" 또는 "pi5" """
     zb = zp - PI_T
     pcb = rbox(0, PI_L, 0, PI_W, zb, zp, 3.0) - [cyl(x, y, zb - 1, zp + 1, 2.7) for x, y in PI_HOLES]
+    if board == "pi5":
+        return _dummy_pi5(zp, zb, pcb)
     parts = dict(
         pcb=pcb,
         usb2=box(70.5, PI_FACE_X, USB2_Y - 7.35, USB2_Y + 7.35, zp, zp + 16.0),
@@ -448,19 +461,50 @@ def dummy_pi(zp):
     return parts
 
 
-def dummy_uturn(zp):
+def _dummy_pi5(zp, zb, pcb):
+    """Raspberry Pi 5. 커넥터와 칩 자리는 공식 기구 도면의 윗면, 옆면 형상에서 읽은 값 (도면 표기: 참고용 근사 치수).
+    방열판은 칩 자리에 붙이는 낱개 방열판을 가정한 값 (SoC 14 x 14, RAM 과 PMIC 는 칩 크기, RP1 9 x 9)"""
+    b = BOARDS["pi5"]
+    return dict(
+        pcb=pcb,
+        usb2=box(70.5, PI_FACE_X, b["usb2"] - 7.35, b["usb2"] + 7.35, zp, zp + b["usb_top"]),
+        usb3=box(70.5, PI_FACE_X, b["usb3"] - 7.35, b["usb3"] + 7.35, zp, zp + b["usb_top"]),
+        eth=box(66.8, PI_FACE_X, b["eth"] - 8.0, b["eth"] + 8.0, zp, zp + b["eth_top"]),
+        usbc=box(USBC_X - 4.5, USBC_X + 4.5, -1.3, 6.1, zp, zp + 3.2),
+        hdmi0=box(b["hdmi0"] - 3.6, b["hdmi0"] + 3.6, -1.7, 6.9, zp, zp + 3.4),
+        hdmi1=box(b["hdmi1"] - 3.6, b["hdmi1"] + 3.6, -1.7, 6.9, zp, zp + 3.4),
+        gpio=box(7.1, 57.9, 50.0, 55.0, zp, zp + 8.5),
+        mipi0=box(47.3, 50.25, 0.7, 16.2, zp, zp + 4.1),  # 카메라, 디스플레이 겸용 FFC 커넥터 2개
+        mipi1=box(53.5, 56.4, 0.7, 16.2, zp, zp + 4.1),
+        poe=box(59.0, 64.0, 7.0, 12.0, zp, zp + 8.5),  # PoE 4핀 헤더
+        pcie=box(1.25, 4.25, 24.75, 35.3, zp, zp + 4.1) + box(-1.7, 1.3, 22.6, 33.6, zp, zp + 1.5),  # PCIe FFC 커넥터와 잠금 레버
+        button=box(-0.45, 3.0, 16.15, 20.7, zp, zp + 3.3),  # 전원 버튼 (기판 가장자리 밖으로 0.45)
+        uart=box(29.7, 35.05, 2.3, 5.5, zp, zp + 4.4),
+        bat=box(17.0, 21.05, 3.3, 6.2, zp, zp + 4.4),  # RTC 배터리 커넥터
+        fan_conn=box(65.25, 68.3, 49.0, 55.0, zp, zp + 4.5),  # 팬 커넥터 (4핀)
+        sink_soc=box(26.1, 40.1, 15.8, 29.8, zp, zp + 9.0),  # SoC 중심 (33.1, 22.8)
+        sink_ram=box(25.95, 40.45, 34.05, 44.05, zp, zp + 8.0),
+        sink_rp1=box(53.9, 62.9, 30.5, 39.5, zp, zp + 7.0),  # RP1 중심 (58.4, 35.0)
+        sink_pmic=box(8.2, 14.2, 12.2, 18.2, zp, zp + 7.0),
+        sd=box(-2.5, 12.0, 22.0, 34.0, zb - 1.6, zb - 0.2),
+        pins_below=box(66.0, 86.5, 1.5, 54.5, zb - 2.0, zb),
+    )
+
+
+def dummy_uturn(zp, board="pi4"):
     """Pi 아래쪽 USB 3.0 포트에 꽂은 U자 젠더와 케이블 플러그"""
+    yc = BOARDS[board]["usb3"]
     zm = zp + USB_LOW_PORT_Z
     top = zm + UT_TOP
     bot = top - UT_H
     x0 = PI_FACE_X + UT_GAP
     x1 = x0 + UT_BASE_D
-    ya, yb = USB3_Y - UT_W / 2, USB3_Y + UT_W / 2
+    ya, yb = yc - UT_W / 2, yc + UT_W / 2
     body = box(x0, x1, ya, yb, bot, top) + box(x1 - UT_ARM_L, x1, ya, yb, bot, bot + UT_ARM_T)
     zf = bot + UT_ARM_T / 2
     xo = x1 - UT_ARM_L  # 암 단자 입구
-    plug = box(xo - PLUG_L, xo, USB3_Y - PLUG_W / 2, USB3_Y + PLUG_W / 2, zf - PLUG_T / 2, zf + PLUG_T / 2)
-    relief = cyl_x(USB3_Y, zf, xo - PLUG_L - RELIEF_L, xo - PLUG_L + 0.1, 6.0)
+    plug = box(xo - PLUG_L, xo, yc - PLUG_W / 2, yc + PLUG_W / 2, zf - PLUG_T / 2, zf + PLUG_T / 2)
+    relief = cyl_x(yc, zf, xo - PLUG_L - RELIEF_L, xo - PLUG_L + 0.1, 6.0)
     return dict(uturn=body, plug=plug + relief)
 
 
