@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.ruff_cache/
+logs/
+# 중간 산출물 (01_build.py 로 다시 생성)
+out/brep/
+out/tmp/
+# 스냅 해석 작업 폴더 (저장소 밖 예시 케이스에서 변환한 형상 포함)
+out/snap/

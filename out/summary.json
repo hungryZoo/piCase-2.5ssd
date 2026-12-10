@@ -1,0 +1,242 @@
+{
+ "m1_rack_base": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 75.1,
+  "size_mm": [
+   134.7,
+   138.8,
+   44.45
+  ],
+  "bed_mm": [
+   134.7,
+   138.8,
+   44.5
+  ]
+ },
+ "m1_rack_lid": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 64.8,
+  "size_mm": [
+   122.65,
+   138.8,
+   33.65
+  ],
+  "bed_mm": [
+   122.7,
+   138.8,
+   33.7
+  ]
+ },
+ "m1_rack_ear_l": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 3.0,
+  "size_mm": [
+   12.7,
+   14.2,
+   44.45
+  ],
+  "bed_mm": [
+   12.7,
+   14.2,
+   44.5
+  ]
+ },
+ "m1_rack_ear_r": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 3.0,
+  "size_mm": [
+   12.7,
+   14.2,
+   44.45
+  ],
+  "bed_mm": [
+   12.7,
+   14.2,
+   44.5
+  ]
+ },
+ "m1_rack_slot_cover": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 0.4,
+  "size_mm": [
+   6.14,
+   2.2,
+   36.1
+  ],
+  "bed_mm": [
+   6.1,
+   36.1,
+   2.2
+  ]
+ },
+ "m1_rack_lid_clear": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 52.9,
+  "size_mm": [
+   122.65,
+   138.8,
+   33.65
+  ],
+  "bed_mm": [
+   122.7,
+   138.8,
+   33.7
+  ]
+ },
+ "m1_rack_fit_test": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 12.3,
+  "size_mm": [
+   19.4,
+   138.8,
+   33.65
+  ],
+  "bed_mm": [
+   19.4,
+   138.8,
+   33.7
+  ]
+ },
+ "m1_rack_fit_test_clear": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 9.7,
+  "size_mm": [
+   19.4,
+   138.8,
+   33.65
+  ],
+  "bed_mm": [
+   19.4,
+   138.8,
+   33.7
+  ]
+ },
+ "m2_nas_base": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 64.7,
+  "size_mm": [
+   134.4,
+   105.95,
+   34.4
+  ],
+  "bed_mm": [
+   134.4,
+   106.0,
+   34.4
+  ]
+ },
+ "m2_nas_deck": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 22.2,
+  "size_mm": [
+   97.7,
+   100.55,
+   22.0
+  ],
+  "bed_mm": [
+   97.7,
+   100.6,
+   22.0
+  ]
+ },
+ "m2_nas_lid": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 47.9,
+  "size_mm": [
+   125.8,
+   105.95,
+   32.6
+  ],
+  "bed_mm": [
+   125.8,
+   106.0,
+   32.6
+  ]
+ },
+ "m3_mono_base": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 59.7,
+  "size_mm": [
+   139.2,
+   108.6,
+   33.6
+  ],
+  "bed_mm": [
+   139.2,
+   108.6,
+   33.6
+  ]
+ },
+ "m3_mono_deck": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 22.9,
+  "size_mm": [
+   100.4,
+   100.6,
+   22.0
+  ],
+  "bed_mm": [
+   100.4,
+   100.6,
+   22.0
+  ]
+ },
+ "m3_mono_lid": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 76.6,
+  "size_mm": [
+   133.0,
+   111.0,
+   55.5
+  ],
+  "bed_mm": [
+   133.0,
+   111.0,
+   55.5
+  ]
+ },
+ "snap_test_base": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 2.8,
+  "size_mm": [
+   30.0,
+   14.0,
+   19.5
+  ],
+  "bed_mm": [
+   30.0,
+   14.0,
+   19.5
+  ]
+ },
+ "snap_test_lid": {
+  "solids": 1,
+  "valid": true,
+  "volume_cm3": 3.3,
+  "size_mm": [
+   30.0,
+   14.0,
+   32.0
+  ],
+  "bed_mm": [
+   30.0,
+   14.0,
+   32.0
+  ]
+ }
+}
