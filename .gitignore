@@ -9,3 +9,11 @@ out/brep/
 out/tmp/
 # 스냅 해석 작업 폴더 (저장소 밖 예시 케이스에서 변환한 형상 포함)
 out/snap/
+
+# Fusion 스크립트의 개발용 확인 설정과 그 결과물
+fusion/piCase_rack/dev.json
+out/fusion/step*/
+out/fusion/report.json
+out/fusion/run.log
+# Fusion 이 스크립트 폴더에 만드는 디버거 설정
+fusion/piCase_rack/.vscode/

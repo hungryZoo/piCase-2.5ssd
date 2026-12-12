@@ -1,0 +1,10 @@
+{
+	"autodeskProduct":	"Fusion360",
+	"type":	"script",
+	"author":	"",
+	"description":	{
+		"":	"piCase 서버랙형 케이스 (Raspberry Pi 4, Pi 5 와 2.5인치 SSD) 를 타임라인이 남는 Fusion 디자인으로 생성"
+	},
+	"supportedOS":	"windows|mac",
+	"editEnabled":	true
+}

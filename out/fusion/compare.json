@@ -1,0 +1,311 @@
+{
+ "fusion": "2706.1.17",
+ "cal": {
+  "z": 1,
+  "y": 1,
+  "x": 1,
+  "taper": 1
+ },
+ "probe": {
+  "circles defer=False": [
+   "draw: {}",
+   "c0h ok",
+   "c0v ok",
+   "c1v FAIL ETCH_OVER_CONSTRAINTS - 스케치 형상이 과도하게 구속됨",
+   "c1h ok",
+   "c2h FAIL ETCH_OVER_CONSTRAINTS - 스케치 형상이 과도하게 구속됨",
+   "c2v ok",
+   "c3h ok",
+   "c3v ok",
+   "full=False {} dims=6"
+  ],
+  "circles defer=True": [
+   "draw: {}",
+   "c0h ok",
+   "c0v ok",
+   "c1v FAIL ETCH_OVER_CONSTRAINTS - 스케치 형상이 과도하게 구속됨",
+   "c1h ok",
+   "c2h FAIL ETCH_OVER_CONSTRAINTS - 스케치 형상이 과도하게 구속됨",
+   "c2v ok",
+   "c3h ok",
+   "c3v ok",
+   "full=False {} dims=6"
+  ],
+  "poly": [
+   "draw: {}",
+   "v0h ok",
+   "v0v ok",
+   "v1h ok",
+   "v1v FAIL ETCH_OVER_CONSTRAINTS - 스케치 형상이 과도하게 구속됨",
+   "v2h ok",
+   "v2v ok",
+   "v3h ok",
+   "v3v ok",
+   "full=False {} dims=7"
+  ],
+  "point": [
+   "ph ok",
+   "pv ok",
+   "full=True dims=2"
+  ]
+ },
+ "seconds": 139.3,
+ "steps": 105,
+ "failed": [],
+ "timeline": 65,
+ "groups": 59,
+ "dims": 1564,
+ "exprs": 1365,
+ "notes": [],
+ "health": [],
+ "compare": {
+  "base": {
+   "volume": 75121.512,
+   "other": 75121.513,
+   "dvol": 0.0008,
+   "diff": 0,
+   "bbox": 0.0,
+   "solids": 1
+  },
+  "lid": {
+   "volume": 64573.635,
+   "other": 64573.635,
+   "dvol": -0.0,
+   "diff": 0,
+   "bbox": 0.0,
+   "solids": 1
+  },
+  "ear_r": {
+   "volume": 2997.377,
+   "other": 2997.377,
+   "dvol": -0.0,
+   "diff": 0,
+   "bbox": 0.0,
+   "solids": 1
+  },
+  "ear_l": {
+   "volume": 2997.377,
+   "other": 2997.377,
+   "dvol": -0.0,
+   "diff": 0,
+   "bbox": 0.0,
+   "solids": 1
+  },
+  "lid_clear": {
+   "volume": 52736.707,
+   "other": 52736.707,
+   "dvol": 0.0,
+   "diff": 0,
+   "bbox": 0.0,
+   "solids": 1
+  },
+  "slot_cover": {
+   "volume": 383.539,
+   "other": 383.539,
+   "dvol": -0.0,
+   "diff": 0,
+   "bbox": 0.0,
+   "solids": 1
+  }
+ },
+ "tests": [
+  {
+   "change": {
+    "snap_l": 14.0
+   },
+   "health": [],
+   "error": null,
+   "parts": {
+    "base": {
+     "volume": 75121.512,
+     "other": 75121.513,
+     "dvol": 0.0008,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "lid": {
+     "volume": 64516.035,
+     "other": 64516.035,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 104.769
+    },
+    "ear_r": {
+     "volume": 2997.377,
+     "other": 2997.377,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "ear_l": {
+     "volume": 2997.377,
+     "other": 2997.377,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "lid_clear": {
+     "volume": 52736.707,
+     "other": 52736.707,
+     "dvol": 0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "slot_cover": {
+     "volume": 383.539,
+     "other": 383.539,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    }
+   }
+  },
+  {
+   "change": {
+    "fan_x": 33.0,
+    "fan_y": 28.0
+   },
+   "health": [],
+   "error": null,
+   "parts": {
+    "base": {
+     "volume": 75121.512,
+     "other": 75121.513,
+     "dvol": 0.0008,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "lid": {
+     "volume": 64573.635,
+     "other": 64573.635,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 2422.298
+    },
+    "ear_r": {
+     "volume": 2997.377,
+     "other": 2997.377,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "ear_l": {
+     "volume": 2997.377,
+     "other": 2997.377,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "lid_clear": {
+     "volume": 52736.707,
+     "other": 52736.707,
+     "dvol": 0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 2658.489
+    },
+    "slot_cover": {
+     "volume": 383.539,
+     "other": 383.539,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    }
+   }
+  },
+  {
+   "change": {
+    "vent_flat": 5.4
+   },
+   "health": [],
+   "error": null,
+   "parts": {
+    "base": {
+     "volume": 73892.126,
+     "other": 73892.127,
+     "dvol": 0.0008,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 1229.386
+    },
+    "lid": {
+     "volume": 64573.635,
+     "other": 64573.635,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "ear_r": {
+     "volume": 2997.377,
+     "other": 2997.377,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "ear_l": {
+     "volume": 2997.377,
+     "other": 2997.377,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "lid_clear": {
+     "volume": 52736.707,
+     "other": 52736.707,
+     "dvol": 0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    },
+    "slot_cover": {
+     "volume": 383.539,
+     "other": 383.539,
+     "dvol": -0.0,
+     "diff": 0,
+     "bbox": 0.0,
+     "solids": 1,
+     "changed": 0
+    }
+   }
+  }
+ ],
+ "restored": {
+  "base": -0.001,
+  "lid": 0.0,
+  "ear_r": 0.0,
+  "ear_l": 0.0,
+  "lid_clear": 0.0,
+  "slot_cover": 0.0
+ }
+}

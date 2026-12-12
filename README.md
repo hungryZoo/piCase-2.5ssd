@@ -24,6 +24,7 @@ Raspberry Pi 4 또는 Pi 5, 2.5인치 SATA SSD, SATA-USB 어댑터, U자형 USB-
 출력 부품은 베이스와 뚜껑 2개가 기본이고, 선반이나 프레임에 고정할 때 쓰는 탈착식 귀 2개와 귀를 뺐을 때 쓰는 홈 덮개가 선택 부품.
 뚜껑은 스냅 탭 4개로 닫히고 Pi는 받침 핀과 뚜껑의 누름 관으로 고정되므로, 나사는 팬 고정에만 사용.
 출력용 STL은 [out/stl](out/stl)에 출력 자세로 들어 있고, 치수를 바꾸면 위 명령으로 STL, STEP, 검증 입력을 다시 생성.
+Autodesk Fusion에서 고칠 때는 [fusion/piCase_rack](fusion/piCase_rack) 스크립트로 매개변수, 스케치, 타임라인이 남는 디자인을 생성.
 
 ---
 
@@ -57,7 +58,14 @@ Raspberry Pi 4 또는 Pi 5, 2.5인치 SATA SSD, SATA-USB 어댑터, U자형 USB-
    - [실측 확인이 필요한 치수](#실측-확인이-필요한-치수)
    - [스크립트](#스크립트)
    - [폴더 구성](#폴더-구성)
-7. [로드맵](#7-로드맵)
+7. [Fusion 타임라인 버전](#7-fusion-타임라인-버전)
+   - [스크립트 실행](#스크립트-실행)
+   - [생성 내용](#생성-내용)
+   - [스케치 치수](#스케치-치수)
+   - [매개변수 변경](#매개변수-변경)
+   - [재생성과 비교](#재생성과-비교)
+   - [제한](#제한)
+8. [로드맵](#8-로드맵)
 
 ---
 
@@ -487,6 +495,14 @@ uv run python scripts/05_lid_stiffness.py
 uv run python scripts/06_snap_compare.py
 ```
 
+```bash
+uv run python scripts/07_fusion_export.py
+```
+
+```bash
+uv run python scripts/08_fusion_compare.py
+```
+
 | 스크립트 | 내용 |
 |---|---|
 | `01_build.py` | 형상 생성, `out/brep`(조립 위치), `out/stl`(출력 자세), `out/step` 저장 |
@@ -495,6 +511,8 @@ uv run python scripts/06_snap_compare.py
 | `04_printability.py` | 크기, 아랫면, 브리지 집계 |
 | `05_lid_stiffness.py` | 뚜껑 2종의 처짐과 응력 계산(gmsh, scikit-fem). 약 2분 30초 소요 |
 | `06_snap_compare.py` | 스냅의 강성, 끼움과 분리 힘, 변형률 계산. 약 8분 소요 |
+| `07_fusion_export.py` | Fusion 스크립트가 읽는 단계 목록 `fusion/piCase_rack/features.json` 생성. [재생성과 비교](#재생성과-비교) 참고 |
+| `08_fusion_compare.py` | Fusion이 내보낸 STEP과 Python 형상 비교. Fusion에서 개발용 확인 모드로 실행한 결과가 있어야 실행 가능 |
 
 스크립트는 `# %%` 셀로 나눈 파일이라 셀 단위 실행도 가능.
 
@@ -504,14 +522,121 @@ uv run python scripts/06_snap_compare.py
 |---|---|
 | `src/picase/common.py` | 공통 치수, 보드별 커넥터 위치(`BOARDS`), 스냅 탭, 포트 개구, 팬 마운트, 부품 더미 |
 | `src/picase/m1_rack.py` | 케이스 형상 |
+| `src/picase/param.py` | 값과 매개변수 수식을 함께 갖는 숫자형 `P`, 매개변수 등록 함수 `param` |
+| `src/picase/record.py` | 형상을 만든 순서(상자, 원기둥, 돌출, 합치기, 빼기)와 피처 이름 기록 |
+| `src/picase/fusion.py` | 기록을 스케치와 돌출 단계 목록으로 변환, build123d로 다시 만들어 확인 |
 | `src/picase/fea.py` | 유한요소 해석 공통 함수(사면체 메시, 강성 행렬, 하중, 등가 응력) |
 | `src/picase/viz.py` | 렌더링 도우미 |
 | `scripts/` | 생성, 검증, 렌더링, 해석 스크립트 |
+| `fusion/piCase_rack/` | Fusion 스크립트(`piCase_rack.py`, `piCase_rack.manifest`)와 단계 목록(`features.json`) |
 | `out/stl`, `out/step`, `out/img` | 출력용 파일과 그림 |
+| `out/fusion/` | Fusion 디자인 파일(`piCase_rack.f3d`), 단계 목록 확인 결과(`export.json`), 비교 결과(`compare.json`) |
 
 <p align="right"><a href="#table-of-contents">↑ back to top</a></p>
 
-## 7. 로드맵
+## 7. Fusion 타임라인 버전
+
+Autodesk Fusion에서 스케치와 피처를 고칠 수 있도록 같은 형상을 Fusion 안에서 다시 만드는 스크립트.
+STEP 파일을 가져오면 히스토리가 없는 바디만 생기므로, Fusion API로 사용자 매개변수, 스케치, 돌출, 결합을 순서대로 만들어 타임라인을 남기는 방식.
+
+<img src="out/img/fusion_timeline.png" width="780" alt="Fusion에서 스크립트를 실행한 결과. 브라우저에 부품별 구성요소와 이름 붙은 스케치, 아래에 타임라인 묶음">
+
+### 스크립트 실행
+
+- (1) Fusion에서 유틸리티 > 애드인 > 스크립트 및 애드인 열기 (단축키 Shift+S).
+- (2) `+` 버튼의 "장치에서 애드인 또는 스크립트"에서 이 저장소의 `fusion/piCase_rack` 폴더 선택. 한 번 추가하면 목록에 남음.
+- (3) 목록에서 `piCase_rack` 실행. 새 문서가 열리고 진행 창에 단계 이름이 표시.
+- (4) 완료 안내 창에서 실패한 단계 수, 단계별 부피 차이, 완전 구속이 아닌 스케치 수 확인. 확인한 실행의 소요 시간은 152초.
+
+스크립트는 문서를 저장하지 않으므로 필요하면 Fusion에서 직접 저장.
+같은 결과를 내보낸 [out/fusion/piCase_rack.f3d](out/fusion/piCase_rack.f3d)를 Fusion에서 여는 방법도 가능.
+
+### 생성 내용
+
+| 항목 | 내용 |
+|---|---|
+| 사용자 매개변수 | 96개. 이름, 값 또는 수식, 설명. 예: `zp = h_under + pcb_t`, `groove = hook + 0.2 mm` |
+| 구성요소 | 6개: `base`, `lid`, `ear_r`, `ear_l`, `lid_clear`, `slot_cover`. `lid_clear`와 `slot_cover`는 숨김 상태 |
+| 피처 | 스케치 101개, 돌출 101개, 결합 4개 |
+| 타임라인 묶음 | 59개. 이름은 "부품: 피처 이름" (예: `lid: SSD 누름 리브`) |
+| 스케치 치수 | 1,564개, 그중 1,365개가 매개변수 수식. 스케치 101개 모두 완전 구속 |
+
+좌표는 Python 모델과 같은 기준(X는 Pi 긴 변, Y는 짧은 변, Z는 위, z = 0은 내부 바닥)이고 부품은 조립 위치에 놓임.
+매개변수 이름은 Python 변수 이름을 소문자로 바꾼 것이고, 일부는 뜻을 드러내는 접미사가 붙음(`SNAP_L` → `snap_l`, `FLOOR` → `floor_t`).
+
+### 스케치 치수
+
+스케치는 원점을 지나는 세 기준 평면 위에 그리고, 돌출의 시작 위치는 평면에서 띄운 거리로 지정.
+
+<img src="out/img/fusion_sketch.png" width="780" alt="base의 바닥과 벽 1 스케치. 치수 4개가 모두 매개변수 수식(fx)이고 상태는 구속됨">
+
+| 단면 | 구속과 치수 |
+|---|---|
+| 사각형 | 변 4개의 수평, 수직 구속, 한 꼭짓점의 원점 기준 위치 2개, 가로와 세로 길이 |
+| 원 | 중심의 원점 기준 위치 2개, 지름 |
+| 다각형 | 꼭짓점마다 원점 기준 위치 2개 |
+| 육각형 통풍구 | 정다각형 구속, 변 1개의 수평 또는 수직 구속, 맞변 거리, 중심의 원점 기준 위치 2개 |
+
+- 좌표가 0인 점은 치수 대신 원점과의 정렬 구속.
+- Fusion은 스케치에서 처음 치수를 넣은 점과 좌표값이 같은 원점 기준 치수를 과도 구속으로 거부. 그런 좌표 108곳은 그 점과의 수평 또는 수직 정렬 구속으로 대체.
+- 전면 통풍구 스케치(육각형 105개)는 생성에 약 23초 소요. 육각형 구속에 40초를 넘게 쓰면 나머지 육각형은 고정 선으로 그림.
+
+### 매개변수 변경
+
+수정 > 매개변수 관리에서 값을 바꾸면 타임라인이 다시 계산됨. 아래 3개 조합은 같은 값으로 Python에서 다시 만든 형상과 비교한 것.
+
+| 변경 | 기본값 | 달라진 부품 | Python 형상과 겹치지 않는 부피 (mm³) |
+|---|---|---|---|
+| `snap_l` = 14 | 11 | `lid` | 0 |
+| `fan_x` = 33, `fan_y` = 28 | 30.5, 30 | `lid`, `lid_clear` | 0 |
+| `vent_flat` = 5.4 | 5.0 | `base` | 0 |
+
+세 경우 모두 오류나 경고가 뜬 타임라인 항목 0개, 원래 값으로 되돌린 뒤 부피 차이 0.001 mm³ 이하.
+
+### 재생성과 비교
+
+Python 쪽 치수나 형상을 고친 경우 단계 목록을 다시 만든 뒤 Fusion에서 스크립트를 다시 실행.
+
+```bash
+uv run python scripts/07_fusion_export.py
+```
+
+단계 목록 생성은 4단계 파이프라인.
+
+- (1) [src/picase/param.py](src/picase/param.py): 치수 값에 매개변수 수식(1차식)을 실어 계산.
+- (2) [src/picase/record.py](src/picase/record.py): 형상을 만든 순서와 피처 이름 기록.
+- (3) [src/picase/fusion.py](src/picase/fusion.py): 기록을 스케치와 돌출 단계로 변환하고 build123d로 다시 만들어 원래 형상과 비교. 결과는 [out/fusion/export.json](out/fusion/export.json), 6개 부품 모두 겹치지 않는 부피 0.
+- (4) [fusion/piCase_rack/piCase_rack.py](fusion/piCase_rack/piCase_rack.py): Fusion 안에서 단계 목록을 읽어 매개변수, 스케치, 돌출, 결합, 타임라인 묶음 생성. 단계마다 부피와 스케치 넓이를 기대값과 비교.
+
+Fusion 결과와 Python 형상의 비교는 개발용 확인 모드로 수행. 스크립트 폴더에 아래 내용의 `dev.json`을 두고 실행하면 완료 안내 창 대신 `out` 폴더에 보고서(`report.json`), 부품별 STEP(`step/`), 매개변수 변경별 STEP(`step_test0/` 등), `piCase_rack.f3d`를 저장.
+
+```json
+{"out": "<저장소 절대 경로>/out/fusion", "tests": [{"snap_l": 14.0}, {"fan_x": 33.0, "fan_y": 28.0}, {"vent_flat": 5.4}]}
+```
+
+```bash
+uv run python scripts/08_fusion_compare.py
+```
+
+Fusion 2706.1.17(macOS)에서 실행한 결과는 [out/fusion/compare.json](out/fusion/compare.json).
+
+- 단계 105개 중 실패 0개, 오류나 경고가 뜬 타임라인 항목 0개.
+- 단계별 부피 차이 최대 0.0001 mm³, 스케치 넓이 차이 최대 0.00005 mm².
+- Fusion이 내보낸 STEP과 Python 형상: 6개 부품 모두 겹치지 않는 부피 0, 경계 상자 차이 0, 부피 차이 최대 0.0008 mm³(`base`).
+
+### 제한
+
+- Fusion에서 고친 내용은 Python 모델로 돌아오지 않음. Python 쪽을 고친 뒤 스크립트를 다시 실행하면 새 문서가 생성되고, Fusion에서 따로 고친 내용은 새 문서에 없음.
+- 개수와 조건은 생성 시점의 값으로 고정. 통풍구 개수와 배치, 받침 턱을 지나는 통풍구의 선택, 바디에 닿지 않아 제외한 제거 단면이 해당. 이 값들이 달라지는 범위의 매개변수 변경은 Python 결과와 차이 발생 가능.
+- 매개변수 변경과 Python 결과의 비교는 위 3개 조합만 수행.
+- 치수는 모두 원점 기준. 형상 사이의 관계는 매개변수 수식으로만 표현.
+- 수식은 매개변수의 1차식만 지원. 걸쇠 단면에서 경사 끝 꼭짓점 2곳의 높이(매개변수끼리의 나눗셈으로 계산)는 숫자로 들어감.
+- 끼움 시험 조각(`m1_rack_fit_test`, `m1_rack_fit_test_clear`)은 미포함.
+- 확인한 환경은 macOS의 Fusion 2706.1.17. Windows 실행과 `piCase_rack.f3d`를 다시 여는 동작은 확인 전.
+
+<p align="right"><a href="#table-of-contents">↑ back to top</a></p>
+
+## 8. 로드맵
 
 - [x] 탈착식 귀와 홈 덮개
 - [x] 팬 나사 머리 매립
@@ -520,5 +645,7 @@ uv run python scripts/06_snap_compare.py
 - [ ] 조임을 조정한 형상의 실물 출력 결과 반영
 - [x] Raspberry Pi 5 호환 (후면 개구, HDMI 개구, U자 젠더 자리)
 - [ ] Raspberry Pi 5 실물 장착 확인
+- [x] Fusion 타임라인 버전 (매개변수, 스케치, 돌출을 만드는 스크립트)
+- [ ] Fusion 스크립트의 Windows 실행 확인
 
 <p align="right"><a href="#table-of-contents">↑ back to top</a></p>

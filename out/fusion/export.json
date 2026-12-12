@@ -1,0 +1,122 @@
+{
+ "compare": {
+  "base": {
+   "volume": 75121.512,
+   "replay": 75121.512,
+   "diff": 0,
+   "solids": 1
+  },
+  "lid": {
+   "volume": 64573.635,
+   "replay": 64573.635,
+   "diff": 0,
+   "solids": 1
+  },
+  "ear_r": {
+   "volume": 2997.377,
+   "replay": 2997.377,
+   "diff": 0,
+   "solids": 1
+  },
+  "ear_l": {
+   "volume": 2997.377,
+   "replay": 2997.377,
+   "diff": 0,
+   "solids": 1
+  },
+  "lid_clear": {
+   "volume": 52736.707,
+   "replay": 52736.707,
+   "diff": 0,
+   "solids": 1
+  },
+  "slot_cover": {
+   "volume": 383.539,
+   "replay": 383.539,
+   "diff": 0,
+   "solids": 1
+  }
+ },
+ "summary": {
+  "base": {
+   "steps": 32,
+   "sketches": 30,
+   "combines": 2,
+   "profiles": 195,
+   "labels": 19,
+   "notes": []
+  },
+  "lid": {
+   "steps": 28,
+   "sketches": 28,
+   "combines": 0,
+   "profiles": 100,
+   "labels": 16,
+   "notes": [
+    "lid: '스냅 탭 슬릿' 제거 단면 4개는 바디에 닿지 않아 제외",
+    "lid: '스냅 탭 슬릿' 제거 단면 4개는 바디에 닿지 않아 제외"
+   ]
+  },
+  "ear_r": {
+   "steps": 6,
+   "sketches": 5,
+   "combines": 1,
+   "profiles": 10,
+   "labels": 4,
+   "notes": []
+  },
+  "ear_l": {
+   "steps": 6,
+   "sketches": 5,
+   "combines": 1,
+   "profiles": 10,
+   "labels": 4,
+   "notes": []
+  },
+  "lid_clear": {
+   "steps": 31,
+   "sketches": 31,
+   "combines": 0,
+   "profiles": 106,
+   "labels": 18,
+   "notes": [
+    "lid_clear: '스냅 탭 슬릿' 제거 단면 2개는 바디에 닿지 않아 제외",
+    "lid_clear: '스냅 탭 슬릿' 제거 단면 2개는 바디에 닿지 않아 제외",
+    "lid_clear: '스냅 탭 슬릿' 제거 단면 4개는 바디에 닿지 않아 제외",
+    "lid_clear: '스냅 탭 슬릿' 제거 단면 4개는 바디에 닿지 않아 제외"
+   ]
+  },
+  "slot_cover": {
+   "steps": 2,
+   "sketches": 2,
+   "combines": 0,
+   "profiles": 2,
+   "labels": 2,
+   "notes": []
+  }
+ },
+ "params": 96,
+ "unused": [
+  "ssd_l",
+  "pad_h",
+  "arm_t",
+  "ssd_x0"
+ ],
+ "dropped": [
+  [
+   "P * P",
+   "common.py",
+   149
+  ],
+  [
+   "P / P",
+   "common.py",
+   251
+  ],
+  [
+   "P / P",
+   "common.py",
+   254
+  ]
+ ]
+}
